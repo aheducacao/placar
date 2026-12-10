@@ -244,7 +244,8 @@ def montar():
         dia = dt.datetime.fromtimestamp(int(t["confirmado"]), TZ).date().isoformat()
         item = {"dia": dia, "produto": produto(t.get("produto")), "valor": num(t.get("valor")),
                 "pagamento": METODO.get(t.get("metodo"), "Outro"), "qtd": int(num(t.get("qtd")) or 1),
-                "canal": canal(t), "campanha": limpa(t.get("campanha")), "link": limpa(t.get("origem"))}
+                "canal": canal(t), "campanha": limpa(t.get("campanha")), "link": limpa(t.get("origem")),
+                "chk": t.get("checkout") or ""}
         if t.get("status") == "approved":
             vend[t["id"]] = item
         elif t.get("status") in ("refunded", "chargedback", "chargeback"):
@@ -365,6 +366,23 @@ def montar():
             x = lk.setdefault((v["dia"], v["link"], v["canal"]), [0, 0.0]); x[0] += 1; x[1] += v["valor"]
     out["links"] = [{"d": k[0], "l": k[1], "o": k[2], "n": x[0], "v": round(x[1], 2)} for k, x in sorted(lk.items())]
     out["desde"] = min([k[0] for k in agg] or [iv["mes"][0]])
+    # meta da semana e campanha ativa: vêm de coleta/config.enc.json (editado pelo Claude quando o Cadu manda)
+    cfg = config()
+    out["metas"] = cfg.get("metas") or {}
+    cp = cfg.get("campanha")
+    if cp and cp.get("padrao"):
+        rx = re.compile(cp["padrao"], re.I)
+        vs = [v for v in vendas if cp["de"] <= v["dia"] <= cp["ate"]
+              and any(rx.search(x or "") for x in (v.get("link"), v.get("chk"), v.get("campanha")))]
+        hj = iv["hoje"][0]
+        pp = {}
+        for v in vs:
+            x = pp.setdefault(v["produto"], {"produto": v["produto"], "vendas": 0, "faturamento": 0.0}); x["vendas"] += 1; x["faturamento"] += v["valor"]
+        out["campanha"] = {"nome": cp["nome"], "de": cp["de"], "ate": cp["ate"], "vendas": len(vs),
+                           "faturamento": round(sum(v["valor"] for v in vs), 2),
+                           "hoje_vendas": sum(1 for v in vs if v["dia"] == hj),
+                           "hoje_faturamento": round(sum(v["valor"] for v in vs if v["dia"] == hj), 2),
+                           "produtos": sorted(({**x, "faturamento": round(x["faturamento"], 2)} for x in pp.values()), key=lambda x: -x["faturamento"])}
     out["topo"] = topo(iv)
     # série diária do mês
     a, b = iv["mes"]
@@ -543,6 +561,14 @@ def decifrar(env, chave):
     b = lambda x: base64.b64decode(x)
     k = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b(env["sal"]), iterations=env["it"]).derive(chave.encode())
     return json.loads(AESGCM(k).decrypt(b(env["iv"]), b(env["dados"]), None))
+
+
+def config():
+    f, chave = os.path.join(AQUI, "config.enc.json"), os.environ.get("PLACAR_CHAVE")
+    if not (os.path.exists(f) and chave):
+        return {}
+    with open(f) as h:
+        return decifrar(json.load(h), chave)
 
 
 def cifrar(obj, chave):

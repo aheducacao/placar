@@ -76,6 +76,71 @@
   @media (max-width: 860px) { .placar { grid-template-columns: repeat(2, 1fr); } .placar .principal { grid-column: 1 / -1; } }
 
   .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+
+  /* seletor de datas no estilo do Gerenciador da Meta */
+  .filtro { position: relative; }
+  .bt-per { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .bt-per:hover { border-color: var(--roxo); }
+  .bt-per svg { width: 16px; height: 16px; flex: none; }
+  .cmp-txt { font-size: 12px; color: var(--muted); }
+  .pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .55); overflow: hidden; }
+  .pre { display: flex; flex-direction: column; padding: 10px 0; border-right: 1px solid var(--line); min-width: 180px; }
+  .pre label { display: flex; gap: 10px; align-items: center; padding: 8px 18px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .pre label:hover { background: var(--panel-2); }
+  .pre input, .cal input[type=checkbox] { accent-color: var(--laranja); width: 16px; height: 16px; margin: 0; }
+  .cal { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .cal-cab { display: flex; justify-content: space-between; align-items: center; }
+  .cal-cab button { font: inherit; background: none; border: 0; color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 8px; }
+  .cal-cab button:disabled { opacity: .25; cursor: default; }
+  .meses { display: flex; gap: 26px; }
+  .mes h4 { margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; text-transform: capitalize; }
+  .mes .g { display: grid; grid-template-columns: repeat(7, 36px); row-gap: 3px; text-align: center; }
+  .mes .g span { font-size: 11px; color: var(--muted); padding-bottom: 6px; }
+  .mes .g button { font: inherit; font-size: 13px; height: 32px; background: none; border: 0; color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .mes .g button:disabled { color: #4b3f72; cursor: default; }
+  .mes .g button.in { background: rgba(139, 92, 255, .28); }
+  .mes .g button.ponta { background: var(--roxo-forte); color: #fff; border-radius: 8px; }
+  .mes .g button.hj:not(.ponta) { color: var(--laranja); font-weight: 600; }
+  .cal .linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .cal .linha label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .cal select { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  .cal select:disabled { opacity: .45; }
+  .cal .faixa-txt { font-size: 13px; color: var(--muted); }
+  .cal .acoes { display: flex; gap: 8px; justify-content: flex-end; }
+  .cal .acoes button { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 9px 18px; cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); }
+  .cal .acoes .pri { background: var(--roxo-forte); border-color: var(--roxo-forte); color: #fff; }
+  @media (max-width: 760px) {
+    .pop { position: fixed; left: 12px; right: 12px; top: 64px; flex-direction: column; max-height: calc(100vh - 80px); overflow: auto; }
+    .pre { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; min-width: 0; }
+    .pre label { padding: 6px 10px; }
+    .meses .mes:first-child { display: none; }
+    .mes .g { grid-template-columns: repeat(7, minmax(34px, 1fr)); }
+  }
+  .delta { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .delta.up { color: #4fd18b; } .delta.down { color: var(--red); }
+  /* abas Vendas | Atendimento */
+  .visoes { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; width: fit-content; }
+  .visoes button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 9px 22px; cursor: pointer; }
+  .visoes button[aria-pressed=true] { background: var(--roxo-forte); color: #fff; }
+  #painel[data-vis=vendas] .v-atend, #painel[data-vis=atend] .v-vendas { display: none !important; }
+  /* meta da semana e campanha ativa */
+  .destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .destaques:not(:has(.card:not([hidden]))) { display: none; }
+  .barra { height: 10px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--roxo-forte), var(--laranja)); border-radius: 99px; }
+  .meta-l { display: flex; flex-direction: column; gap: 8px; }
+  .meta-l .num { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .meta-l .num b { font-family: var(--display); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meta-l .num span, .meta-l p { font-size: 13px; color: var(--muted); margin: 0; }
+  .meta-l p b { color: var(--fg); }
+  .camp .cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .camp .tag { font-size: 12px; font-weight: 600; color: var(--laranja); background: var(--laranja-soft); border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+  .camp h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 600; }
+  .camp .nums { display: flex; gap: 28px; flex-wrap: wrap; }
+  .camp .nums div { display: flex; flex-direction: column; }
+  .camp .nums b { font-family: var(--display); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .camp .nums span, .camp .prods { font-size: 12px; color: var(--muted); }
+  .camp .prods { margin: 0; line-height: 1.6; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .card .sub { margin: -8px 0 0; font-size: 12px; color: var(--muted); }
   .aviso { margin: 0; background: var(--panel-2); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
@@ -190,7 +255,7 @@
     </form>
   </section>
 
-  <main id="painel" hidden>
+  <main id="painel" data-vis="vendas" hidden>
     <div class="wrap">
       <header class="topo">
         <div>
@@ -199,47 +264,57 @@
           <p class="muted">Atualizado <span id="atualizado">—</span> · <button class="sair" id="sair" type="button">sair</button></p>
         </div>
         <div class="filtro">
-          <div class="abas" role="group" aria-label="Período">
-            <button type="button" data-p="hoje">Hoje</button>
-            <button type="button" data-p="ontem">Ontem</button>
-            <button type="button" data-p="7d">7 dias</button>
-            <button type="button" data-p="semana_atual">Esta semana</button>
-            <button type="button" data-p="semana">Semana passada</button>
-            <button type="button" data-p="mes">Este mês</button>
-            <button type="button" data-p="livre">Escolher datas</button>
-          </div>
-          <div class="datas" id="datas" hidden>
-            <label for="de">De</label><input id="de" type="date">
-            <label for="ate">até</label><input id="ate" type="date">
+          <button type="button" class="bt-per" id="bt-per" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span id="per-txt">Hoje</span><span aria-hidden="true">▾</span>
+          </button>
+          <span class="cmp-txt" id="cmp-txt" hidden></span>
+          <div class="datas" id="datas" hidden><input id="de" type="date"><input id="ate" type="date"></div>
+          <div class="pop" id="pop" role="dialog" aria-label="Escolher período" hidden>
+            <div class="pre" id="pre"></div>
+            <div class="cal">
+              <div class="cal-cab"><button type="button" id="cal-ant" aria-label="Mês anterior">‹</button><span class="faixa-txt" id="faixa-txt"></span><button type="button" id="cal-prox" aria-label="Próximo mês">›</button></div>
+              <div class="meses" id="meses"></div>
+              <div class="linha"><label><input type="checkbox" id="cmp"> Comparar</label>
+                <select id="cmp-tipo"><option value="ant">Período anterior</option><option value="ano">Mesmo período do ano passado</option></select></div>
+              <div class="acoes"><button type="button" id="cancelar">Cancelar</button><button type="button" class="pri" id="aplicar">Atualizar</button></div>
+            </div>
           </div>
         </div>
       </header>
 
+      <div class="visoes" role="group" aria-label="Visão"><button type="button" data-v="vendas" aria-pressed="true">Vendas</button><button type="button" data-v="atend" aria-pressed="false">Atendimento</button></div>
+
       <section class="placar" aria-label="Resumo">
-        <div class="principal"><span class="rot">Faturamento</span><span class="val" id="k-fat">—</span><span class="nota" id="k-per">—</span></div>
-        <div><span class="rot">Vendas</span><span class="val" id="k-vendas">—</span><span class="nota" id="k-reemb">compras aprovadas</span></div>
-        <div><span class="rot">Ticket médio</span><span class="val" id="k-ticket">—</span><span class="nota">por venda</span></div>
+        <div class="principal"><span class="rot">Faturamento</span><span class="val" id="k-fat">—</span><span class="delta" id="d-fat"></span><span class="nota" id="k-per">—</span></div>
+        <div><span class="rot">Vendas</span><span class="val" id="k-vendas">—</span><span class="delta" id="d-vendas"></span><span class="nota" id="k-reemb">compras aprovadas</span></div>
+        <div><span class="rot">Ticket médio</span><span class="val" id="k-ticket">—</span><span class="delta" id="d-ticket"></span><span class="nota">por venda</span></div>
         <div><span class="rot">Leads novos</span><span class="val" id="k-leads">—</span><span class="nota" id="k-leads-n">contatos novos no Active</span></div>
         <div><span class="rot">Atendidos</span><span class="val" id="k-atend">—</span><span class="nota" id="k-atend-n">conversas do time</span></div>
       </section>
 
-      <p class="aviso" id="aviso-livre" hidden>Nas datas escolhidas aparecem as vendas da Guru e os leads do Active dia a dia. Atendimento, leads da Clint, funis do Foco do momento e da Aliança, passagem para o comercial e e-mails ficam nos períodos prontos (Hoje, Ontem, 7 dias, Esta semana, Semana passada e Este mês).</p>
+      <div class="destaques v-vendas">
+        <section class="card meta" id="card-meta" hidden></section>
+        <section class="card camp" id="card-camp" hidden></section>
+      </div>
 
-      <section class="card">
+      <p class="aviso" id="aviso-livre" hidden>Neste período aparecem as vendas da Guru e os leads do Active dia a dia. Os números da Clint (leads por produto, atendimento, funis e Aliança) e os e-mails ficam nos períodos prontos: Hoje, Ontem, Últimos 7 dias, Esta semana, Semana passada e Este mês.</p>
+
+      <section class="card v-vendas">
         <h2>Por produto</h2>
-        <p class="sub" id="sub-prod">Leads: entradas nos funis da Clint. Atendidos: conversas do time com pessoas desse produto (quem está em dois funis conta nos dois). Cadeiras: quantidade de ingressos/vagas nas vendas da Guru. Conversão: das pessoas que o time atendeu, quantas compraram (conversa com Felipe ou Letícia até 30 dias antes da compra). Pelo time: compraram depois de conversar com o time. Direto no site: compraram sozinhos, sem conversa. Produtos online (AH Club e Palestras) não contam cadeira.</p>
+        <p class="sub" id="sub-prod">Leads: entradas nos funis da Clint. Atendidos: conversas do time com pessoas desse produto (quem está em dois funis conta nos dois). Cadeiras: quantidade de ingressos/vagas nas vendas da Guru. Conversão: das pessoas que o time atendeu, quantas compraram (conversa com Felipe ou Letícia até 30 dias antes da compra). Embaixo das vendas: quantas foram pelo time (conversaram antes de comprar), quantas direto no site e as cadeiras dos presenciais.</p>
         <div class="tab"><table>
-          <thead><tr><th>Produto</th><th>Leads</th><th><span class="l">Atendidos</span><span class="c">Atend.</span></th><th>Vendas</th><th><span class="l">Pelo time</span><span class="c">Time</span></th><th><span class="l">Direto no site</span><span class="c">Site</span></th><th><span class="l">Cadeiras</span><span class="c">Cad.</span></th><th><span class="l">Conversão</span><span class="c">Conv.</span></th><th><span class="l">Faturamento</span><span class="c">Fat.</span></th></tr></thead>
+          <thead><tr><th>Produto</th><th>Leads</th><th><span class="l">Atendidos</span><span class="c">Atend.</span></th><th>Vendas</th><th><span class="l">Conversão</span><span class="c">Conv.</span></th><th><span class="l">Faturamento</span><span class="c">Fat.</span></th></tr></thead>
           <tbody id="t-prod"></tbody>
         </table></div>
       </section>
 
-      <section class="card">
+      <section class="card v-vendas">
         <h2 id="t-graf">Faturamento por dia</h2>
         <div class="grafico" id="grafico"></div>
       </section>
 
-      <section class="card" id="sec-origem">
+      <section class="card v-vendas" id="sec-origem">
         <h2>De onde vieram as vendas</h2>
         <p class="sub">Pelo rastreamento da Guru. Os links de checkout são agrupados pelo canal (Bio, Manychat, WhatsApp, E-mail) ou pelo vendedor que mandou o link. "Anúncios" são vendas com campanha de tráfego pago; "Sem rastreio" é venda que chegou sem link rastreado.</p>
         <div class="grade">
@@ -253,13 +328,13 @@
         </div>
       </section>
 
-      <section class="card" id="sec-foco">
+      <section class="card v-atend" id="sec-foco">
         <h2>Foco do momento</h2>
         <p class="sub">O funil de cada produto que estamos vendendo agora. Responderam e aguardando compra contam as mudanças de etapa feitas pelo time na Clint; checkout iniciado soma carrinho abandonado, Pix/boleto gerado, cartão recusado e compra expirada.</p>
         <div class="foco" id="foco"></div>
       </section>
 
-      <section class="card" id="sec-alianca">
+      <section class="card v-atend" id="sec-alianca">
         <div class="cab"><h2>Aliança de Resultados</h2><span class="muted">venda por sessão estratégica</span></div>
         <div class="ali">
           <div class="funil"><h3>Funil da sessão estratégica</h3><div class="etapas" id="ali-funil"></div></div>
@@ -271,13 +346,13 @@
         </div>
       </section>
 
-      <section class="card" id="sec-equipe">
+      <section class="card v-atend" id="sec-equipe">
         <h2>Time comercial</h2>
         <p class="sub">"Esperando" e "24h vencida" contam todas as conversas abertas agora, não só as do período.</p>
         <div class="vend" id="equipe"></div>
       </section>
 
-      <section class="card" id="sec-active">
+      <section class="card v-atend" id="sec-active">
         <div class="cab"><h2>Leads do Active Campaign</h2><span class="muted" id="ac-base"></span></div>
         <p class="sub">Todo mundo que ganhou uma tag de entrada no período (formulário, botão, pesquisa, lista de interesse, download). Cada pessoa conta 1 vez, mesmo com várias tags. Não contam engajamento automático, aulas e certificados, importações de lista e tags de quem já comprou.</p>
         <div class="mini">
@@ -289,7 +364,7 @@
         <p class="aviso" id="ac-aviso" hidden></p>
       </section>
 
-      <div class="grade">
+      <div class="grade v-atend">
         <section class="card"><h2>Por produto</h2>
           <div class="tab"><table>
             <thead><tr><th>Produto e tags</th><th>Pessoas</th><th>Novas</th></tr></thead>
@@ -300,8 +375,8 @@
       </div>
 
       <div class="grade">
-        <section class="card" id="sec-emails"><h2>E-mails do período</h2><div class="linhas" id="emails"></div></section>
-        <section class="card"><h2>Forma de pagamento</h2><div class="linhas" id="pagamentos"></div></section>
+        <section class="card v-atend" id="sec-emails"><h2>E-mails do período</h2><div class="linhas" id="emails"></div></section>
+        <section class="card v-vendas"><h2>Forma de pagamento</h2><div class="linhas" id="pagamentos"></div></section>
       </div>
 
       <p class="rodape">Vendas e faturamento vêm direto da Guru, pela data de aprovação (o mesmo critério do painel da Guru); reembolsos aparecem à parte. Na Aliança, vendas e valores vêm dos negócios ganhos na Clint. Leads por tag, contatos novos e e-mails vêm do Active Campaign; atendimento, leads por produto e a passagem para o comercial, da Clint. Horários de Brasília.</p>
@@ -378,14 +453,13 @@
     finally { bt.disabled = false; bt.textContent = 'Entrar'; }
   });
   $('#sair').addEventListener('click', () => { esquecer(); location.reload(); });
-  document.querySelectorAll('.abas button').forEach((b) => b.addEventListener('click', () => { P = b.dataset.p; desenhar(); }));
   ['#de', '#ate'].forEach((s) => $(s).addEventListener('change', () => { if ($(s).value && $(s).validity.valid) desenhar(); }));
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
   // período livre: soma as vendas da Guru dia a dia
-  function livre() {
-    let a = $('#de').value || DADOS.periodos.mes.de, b = $('#ate').value || DADOS.periodos.hoje.ate;
+  function livre(a0, b0) {
+    let a = a0 || $('#de').value || DADOS.periodos.mes.de, b = b0 || $('#ate').value || DADOS.periodos.hoje.ate;
     if (a > b) [a, b] = [b, a];
     const linhas = (DADOS.dias || []).filter((x) => x.d >= a && x.d <= b);
     const prod = {}, pag = {};
@@ -401,12 +475,159 @@
              pagamentos: Object.values(pag).sort((x, y) => y.valor - x.valor), equipe: [], emails: null };
   }
 
+  // ---------- período (seletor no estilo da Meta), comparação, meta da semana e campanha ----------
+  const PRE = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', 'Últimos 7 dias'], ['semana_atual', 'Esta semana'], ['semana', 'Semana passada'],
+               ['mes', 'Este mês'], ['mes_passado', 'Mês passado'], ['livre', 'Personalizado']];
+  const NOME = Object.fromEntries(PRE);
+  const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  let PK = 'hoje', CMP = null, SEL = null, CLIQUE = 0, VIS_MES = null;
+  const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const dia = (s) => new Date(s + 'T12:00:00');
+  const addD = (s, n) => { const d = dia(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const addM = (s, n) => { const d = dia(s.slice(0, 8) + '01'); d.setMonth(d.getMonth() + n); return ymd(d); };
+  const fimMes = (s) => addD(addM(s, 1), -1);
+  const fmtL = (s) => s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4);
+  function faixaDe(k) {
+    const hoje = DADOS.periodos.hoje.ate;
+    if (k === 'mes_passado') { const ini = addM(hoje, -1); return [ini, fimMes(ini)]; }
+    if (k === 'livre') return [$('#de').value, $('#ate').value];
+    return [DADOS.periodos[k].de, DADOS.periodos[k].ate];
+  }
+  function rotulo() {
+    const [a, b] = faixaDe(PK);
+    $('#per-txt').textContent = NOME[PK] + ': ' + (a === b ? fmtL(a) : fmtL(a) + ' a ' + fmtL(b));
+  }
+  function abrirPop() {
+    const [a, b] = faixaDe(PK);
+    SEL = { k: PK, a, b }; CLIQUE = 0; VIS_MES = addM(b, -1);
+    $('#cmp').checked = !!CMP; $('#cmp-tipo').value = CMP || 'ant'; $('#cmp-tipo').disabled = !CMP;
+    $('#pop').hidden = false; $('#bt-per').setAttribute('aria-expanded', 'true');
+    pintarPop();
+  }
+  function fecharPop() { $('#pop').hidden = true; $('#bt-per').setAttribute('aria-expanded', 'false'); }
+  function pintarPop() {
+    $('#pre').replaceChildren(...PRE.map(([k, n]) => {
+      const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'pre'; r.checked = SEL.k === k;
+      r.addEventListener('change', () => { if (k === 'livre') { SEL.k = 'livre'; } else { const [a, b] = faixaDe(k); SEL = { k, a, b }; VIS_MES = addM(b, -1); } CLIQUE = 0; pintarPop(); });
+      l.append(r, document.createTextNode(n)); return l;
+    }));
+    const hoje = DADOS.periodos.hoje.ate, desde = DADOS.desde || DADOS.periodos.mes.de;
+    $('#faixa-txt').textContent = SEL.a === SEL.b ? fmtL(SEL.a) : fmtL(SEL.a) + ' a ' + fmtL(SEL.b);
+    $('#cal-ant').disabled = VIS_MES <= desde.slice(0, 8) + '01';
+    $('#cal-prox').disabled = addM(VIS_MES, 1) >= hoje.slice(0, 8) + '01';
+    $('#meses').replaceChildren(...[0, 1].map((m) => {
+      const ini = addM(VIS_MES, m), box = el('div', 'mes');
+      box.append(el('h4', '', MESES_L[+ini.slice(5, 7) - 1] + ' ' + ini.slice(0, 4)));
+      const g = el('div', 'g');
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((x) => g.append(el('span', '', x)));
+      for (let i = 0; i < dia(ini).getDay(); i++) g.append(el('i'));
+      for (let s = ini; s <= fimMes(ini); s = addD(s, 1)) {
+        const bt = el('button', '', String(+s.slice(8))); bt.type = 'button';
+        bt.disabled = s > hoje || s < desde;
+        if (s >= SEL.a && s <= SEL.b) bt.classList.add(s === SEL.a || s === SEL.b ? 'ponta' : 'in');
+        if (s === hoje) bt.classList.add('hj');
+        bt.addEventListener('click', () => {
+          if (CLIQUE === 0) { SEL = { k: 'livre', a: s, b: s }; CLIQUE = 1; }
+          else { SEL = { k: 'livre', a: s < SEL.a ? s : SEL.a, b: s < SEL.a ? SEL.a : s }; CLIQUE = 0; }
+          pintarPop();
+        });
+        g.append(bt);
+      }
+      box.append(g); return box;
+    }));
+  }
+  $('#bt-per').addEventListener('click', () => ($('#pop').hidden ? abrirPop() : fecharPop()));
+  $('#cal-ant').addEventListener('click', () => { VIS_MES = addM(VIS_MES, -1); pintarPop(); });
+  $('#cal-prox').addEventListener('click', () => { VIS_MES = addM(VIS_MES, 1); pintarPop(); });
+  $('#cmp').addEventListener('change', () => { $('#cmp-tipo').disabled = !$('#cmp').checked; });
+  $('#cancelar').addEventListener('click', fecharPop);
+  $('#aplicar').addEventListener('click', () => {
+    PK = SEL.k;
+    if (DADOS.periodos[PK]) P = PK;
+    else { P = 'livre'; $('#de').value = SEL.a; $('#ate').value = SEL.b; }
+    CMP = $('#cmp').checked ? $('#cmp-tipo').value : null;
+    fecharPop(); desenhar();
+  });
+  document.addEventListener('click', (ev) => { if (!$('#pop').hidden && !ev.target.closest('.filtro')) fecharPop(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharPop(); });
+  document.querySelectorAll('.visoes button').forEach((b) => b.addEventListener('click', () => {
+    $('#painel').dataset.vis = b.dataset.v;
+    document.querySelectorAll('.visoes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+
+  function faixaComp(a, b) {
+    if (CMP === 'ano') return [String(+a.slice(0, 4) - 1) + a.slice(4), String(+b.slice(0, 4) - 1) + b.slice(4)];
+    if (a.slice(8) === '01' && a.slice(0, 7) === b.slice(0, 7)) {   // mês (inteiro ou até hoje): mesmo trecho do mês anterior
+      const ini = addM(a, -1), fim = ini.slice(0, 8) + b.slice(8);
+      return [ini, fim > fimMes(ini) ? fimMes(ini) : fim];
+    }
+    const n = Math.round((dia(b) - dia(a)) / 864e5) + 1;
+    return [addD(a, -n), addD(a, -1)];
+  }
+  function comparar(d) {
+    const alvo = [['#d-fat', d.faturamento, brl0], ['#d-vendas', d.vendas, int], ['#d-ticket', d.vendas ? d.ticket : null, brl0]];
+    if (!CMP) { alvo.forEach(([s]) => { $(s).textContent = ''; }); $('#cmp-txt').hidden = true; return; }
+    const [ca, cb] = faixaComp(d.de, d.ate), desde = DADOS.desde || '';
+    $('#cmp-txt').hidden = false;
+    if (ca < desde) {
+      $('#cmp-txt').textContent = 'Sem dados da Guru para comparar antes de ' + fmtL(desde);
+      alvo.forEach(([s]) => { $(s).textContent = ''; }); return;
+    }
+    $('#cmp-txt').textContent = 'Comparando com ' + (ca === cb ? fmtL(ca) : fmtL(ca) + ' a ' + fmtL(cb));
+    const c = livre(ca, cb), base = [c.faturamento, c.vendas, c.vendas ? c.ticket : null];
+    alvo.forEach(([s, v, f], i) => {
+      const o = base[i], e = $(s);
+      if (v == null || o == null) { e.textContent = ''; e.className = 'delta'; return; }
+      if (!o) { e.textContent = 'antes: ' + f.format(0); e.className = 'delta'; return; }
+      const pc = (v - o) / o * 100;
+      e.textContent = (pc >= 0 ? '▲ ' : '▼ ') + new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.abs(pc)) + '% · antes ' + f.format(o);
+      e.className = 'delta ' + (pc >= 0 ? 'up' : 'down');
+    });
+  }
+
+  function cartoes() {
+    // meta da semana (domingo a sábado), editada toda semana
+    const sem = DADOS.periodos.semana_atual, meta = sem && (DADOS.metas || {})[sem.de], cm = $('#card-meta');
+    cm.hidden = !meta;
+    if (meta) {
+      const ini = new Date(sem.de + 'T00:00:00-03:00'), frac = Math.min(1, Math.max(0.02, (Date.now() - ini) / (7 * 864e5)));
+      const blocos = [el('h2', '', 'Meta da semana · ' + fmtD(sem.de) + ' a ' + fmtD(addD(sem.de, 6)))];
+      const linha = (rot, atual, alvo, fmt, proj) => {
+        const l = el('div', 'meta-l'), n = el('div', 'num'), pc = alvo ? Math.round(100 * atual / alvo) : 0;
+        n.append(el('b', '', fmt(atual)), el('span', '', rot + ' · ' + pc + '% de ' + fmt(alvo)));
+        const br = el('div', 'barra'), i = el('i'); i.style.width = Math.min(100, pc) + '%'; br.append(i);
+        l.append(n, br);
+        if (proj) { const p = el('p'); p.append(document.createTextNode('No ritmo atual, fecha a semana em '), el('b', '', fmt(atual / frac))); l.append(p); }
+        return l;
+      };
+      if (meta.faturamento) blocos.push(linha('faturamento', sem.faturamento, meta.faturamento, (v) => brl0.format(v), true));
+      Object.entries(meta.cadeiras || {}).forEach(([prod, alvo]) => {
+        const x = (sem.produtos || []).find((p) => p.produto === prod);
+        blocos.push(linha('cadeiras ' + prod, (x && x.cadeiras) || 0, alvo, (v) => int.format(Math.round(v)), false));
+      });
+      cm.replaceChildren(...blocos);
+    }
+    // campanha ativa (some sozinha depois do dia da recuperação)
+    const c = DADOS.campanha, cc = $('#card-camp'), hoje = DADOS.periodos.hoje.ate;
+    const ativa = c && hoje >= addD(c.de, -3) && hoje <= addD(c.ate, 1);
+    cc.hidden = !ativa;
+    if (ativa) {
+      const falta = Math.round((dia(c.ate) - dia(hoje)) / 864e5);
+      const tag = hoje < c.de ? 'Começa ' + fmtD(c.de) : falta > 1 ? 'Faltam ' + falta + ' dias' : falta === 1 ? 'Termina amanhã' : falta === 0 ? 'Último dia!' : 'Recuperação';
+      const cab = el('div', 'cab'); cab.append(el('h2', '', 'Campanha ativa · ' + fmtD(c.de) + ' a ' + fmtD(c.ate)), el('span', 'tag', tag));
+      const nums = el('div', 'nums');
+      [['Faturamento', brl0.format(c.faturamento)], ['Vendas', int.format(c.vendas)], ['Hoje', brl0.format(c.hoje_faturamento) + ' · ' + int.format(c.hoje_vendas)]]
+        .forEach(([r, v]) => { const x = el('div'); x.append(el('b', '', v), el('span', '', r)); nums.append(x); });
+      const prods = el('p', 'prods', (c.produtos || []).map((p) => p.produto + ' ' + int.format(p.vendas)).join(' · '));
+      cc.replaceChildren(cab, el('h3', '', c.nome), nums, prods);
+    }
+  }
+
   function desenhar() {
     const d = P === 'livre' ? livre() : DADOS.periodos[P];
     if (!d) return;
     $('#atualizado').textContent = DADOS.atualizado;
-    document.querySelectorAll('.abas button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === P)));
-    $('#datas').hidden = P !== 'livre';
+    rotulo();
     $('#aviso-livre').hidden = P !== 'livre';
     $('#sec-equipe').hidden = P === 'livre';
     $('#sec-emails').hidden = P === 'livre';
@@ -424,6 +645,7 @@
     $('#k-atend').textContent = d.atendidos == null ? '—' : int.format(d.atendidos);
     $('#k-leads-n').textContent = novosAC == null ? 'nos períodos prontos' : 'contatos novos no Active';
     $('#k-atend-n').textContent = d.livre ? 'nos períodos prontos' : 'conversas do time';
+    comparar(d); cartoes();
 
     const tb = $('#t-prod');
     const max = Math.max(1, ...d.produtos.map((x) => x.faturamento));
@@ -434,11 +656,16 @@
       if (ok && x.atendidos) td.append(el('small', 'sub2', int.format(x.com_time || 0) + ' de ' + int.format(x.atendidos)));
       return td;
     };
-    const vcel = (x) => cel(x.vendas);
-    const tcel = (v) => (d.livre ? el('td', 'n zero', '—') : cel(v || 0));
+    const vcel = (x) => {
+      const td = cel(x.vendas); const sub = [];
+      if (!d.livre && x.vendas && x.fonte !== 'clint') sub.push(int.format(x.com_time || 0) + ' time · ' + int.format(x.direto || 0) + ' site');
+      if (x.cadeiras) sub.push(int.format(x.cadeiras) + (x.cadeiras === 1 ? ' cadeira' : ' cadeiras'));
+      if (sub.length) td.append(el('small', 'sub2', sub.join(' · ')));
+      return td;
+    };
     const rows = d.produtos.map((x) => {
       const nomeP = el('td', '', x.produto); if (x.fonte === 'clint') nomeP.append(el('small', 'muted', ' · vendas da Clint'));
-      const tr = el('tr'); tr.append(nomeP, cel(x.leads), cel(x.atendidos), vcel(x), tcel(x.com_time), tcel(x.direto), cel(x.cadeiras), pcel(x));
+      const tr = el('tr'); tr.append(nomeP, cel(x.leads), cel(x.atendidos), vcel(x), pcel(x));
       const td = el('td', 'n' + (x.faturamento ? '' : ' zero')); const w = el('div', 'fat');
       if (x.faturamento) { const bar = el('i'); bar.style.width = Math.round(80 * x.faturamento / max) + 'px'; w.append(bar); }
       w.append(document.createTextNode(fmtFat(x.faturamento))); td.append(w); tr.append(td); return tr;
@@ -448,10 +675,10 @@
       const tot = el('tr', 'total');
       const L = soma('leads'), A = soma('atendidos');
       const CT = soma('com_time');
-      tot.append(el('td', '', 'Total'), el('td', 'n', d.livre ? '—' : int.format(L)), el('td', 'n', d.livre ? '—' : int.format(A)), vcel({ vendas: soma('vendas') }), tcel(soma('com_time')), tcel(soma('direto')), el('td', 'n', int.format(soma('cadeiras'))),
+      tot.append(el('td', '', 'Total'), el('td', 'n', d.livre ? '—' : int.format(L)), el('td', 'n', d.livre ? '—' : int.format(A)), vcel({ vendas: soma('vendas'), cadeiras: soma('cadeiras'), com_time: d.produtos.filter((x) => x.fonte !== 'clint').reduce((t, x) => t + (x.com_time || 0), 0), direto: soma('direto') }),
         pcel({ conversao: A ? Math.round(1000 * CT / A) / 10 : null, com_time: CT, atendidos: A }), el('td', 'n', fmtFat(soma('faturamento'))));
       tb.replaceChildren(...rows, tot);
-    } else { const tr = el('tr'); const td = el('td', 'vazio', 'Nada no período.'); td.colSpan = 9; tr.append(td); tb.replaceChildren(tr); }
+    } else { const tr = el('tr'); const td = el('td', 'vazio', 'Nada no período.'); td.colSpan = 6; tr.append(td); tb.replaceChildren(tr); }
 
     if (!d.livre) $('#equipe').replaceChildren(...d.equipe.map((v) => {
       const c = el('div', 'pessoa'); c.append(el('h3', '', v.nome));
