@@ -568,6 +568,8 @@ if __name__ == "__main__":
             sys.exit("Falta PLACAR_CHAVE (login:senha).")
         if cmd == "rapido":
             # venda nova: Guru fresca + último retrato da Clint/Active (coleta/raw_cache.enc.json)
+            if not os.path.exists(os.path.join(AQUI, "raw_cache.enc.json")):
+                sys.exit(print("sem retrato da Clint ainda: espera a próxima atualização dos horários") or 0)
             with open(os.path.join(AQUI, "raw_cache.enc.json")) as h:
                 cache = decifrar(json.load(h), chave)
             os.makedirs(RAW, exist_ok=True)
