@@ -124,13 +124,14 @@ def baixar(desde="2025-01-01"):
     st, ultimo, pend = todas({"ordered_at_ini": (hoje - dt.timedelta(days=7)).isoformat(), "ordered_at_end": hoje.isoformat()})
     if st == 200:
         mesa = []
+        mail = lambda t: ((t.get("contact") or {}).get("email") or "").strip().lower()
+        compraram = {mail(t) for t in pend if t.get("status") == "approved"} - {""}
         for t in pend:
-            if t.get("status") in ("approved", "refunded", "chargedback", "chargeback"):
-                continue
+            if t.get("status") in ("approved", "refunded", "chargedback", "chargeback") or mail(t) in compraram:
+                continue  # quem gerou Pix/boleto e depois comprou não conta como dinheiro na mesa
             pay, prod, dd = t.get("payment") or {}, t.get("product") or {}, t.get("dates") or {}
             mesa.append({"id": t.get("id"), "status": t.get("status"), "valor": pay.get("total") or 0, "metodo": pay.get("method") or "",
-                         "produto": prod.get("name") or "", "pedido": dd.get("ordered_at"), "expira": dd.get("expires_at"),
-                         "email": (t.get("contact") or {}).get("email") or ""})
+                         "produto": prod.get("name") or "", "pedido": dd.get("ordered_at"), "expira": dd.get("expires_at")})
         with open(os.path.join(AQUI, "raw", "guru_mesa.json"), "w") as h:
             json.dump(mesa, h, ensure_ascii=False)
         print("mesa ok", len(mesa), "pedidos em aberto")
