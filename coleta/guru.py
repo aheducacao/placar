@@ -15,7 +15,10 @@ SEGURO = {"id", "status", "type", "method", "installments", "name", "offer", "to
 
 def get(path, params=None):
     url = BASE + path + ("?" + urllib.parse.urlencode(params, doseq=True) if params else "")
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "placar-ah"})
+    cab = {"Accept": "application/json", "User-Agent": "placar-ah"}
+    if os.environ.get("GURU_TOKEN"):  # no GitHub; no ambiente do Claude a chave entra sozinha
+        cab["Authorization"] = "Bearer " + os.environ["GURU_TOKEN"]
+    req = urllib.request.Request(url, headers=cab)
     for tentativa in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:

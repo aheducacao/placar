@@ -570,8 +570,6 @@
     $('#ali-funil').replaceChildren(...etapas(lista));
     const linhas = [
       ['Vendas', int.format(a.vendas)],
-      ['Valor vendido', brl0.format(a.valor)],
-      ['Ticket médio', a.vendas - a.sem_valor > 0 ? brl0.format(a.valor / (a.vendas - a.sem_valor)) : '—'],
       ['Conversão das sessões', taxa(a.vendas, agend)],
       ['Conversão das inscrições', taxa(a.vendas, a.inscricoes)],
       ['Cadeiras', a.cadeiras == null ? 'em breve' : int.format(a.cadeiras)],
@@ -592,7 +590,7 @@
       ['Conversas', (v) => v.conversas, int.format], ['Sessões agendadas', (v) => v.agendamentos, int.format],
       ['Sessões realizadas', (v) => v.realizadas, int.format], ['No-show', (v) => v.no_show, int.format], null,
       ['Vendas', (v) => v.vendas, int.format], ['Cadeiras', (v) => v.cadeiras, int.format],
-      ['Valor vendido', (v) => v.valor, (n) => brl0.format(n)], ['Conversão das sessões', (v) => v.conversao, (n) => (n == null ? '—' : pct(n))],
+      ['Conversão das sessões', (v) => v.conversao, (n) => (n == null ? '—' : pct(n))],
     ];
     const cmp = [];
     met.forEach((m) => {

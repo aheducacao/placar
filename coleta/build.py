@@ -3,7 +3,8 @@
 
 Uso:
   python3 coleta/build.py plano          -> lista as consultas a rodar (com datas) e onde salvar cada resposta
-  python3 coleta/build.py montar         -> lê coleta/raw/*.json, calcula e grava data.enc.json (precisa de PLACAR_CHAVE)
+  python3 coleta/build.py montar         -> lê coleta/raw/*.json, calcula e grava data.enc.json e coleta/raw_cache.enc.json (precisa de PLACAR_CHAVE)
+  python3 coleta/build.py rapido         -> venda nova: usa a Guru recém-baixada + o último retrato cifrado da Clint/Active
 
 PLACAR_CHAVE = "login:senha" (a mesma que a página pede). Nunca grave a chave no repositório.
 """
@@ -312,9 +313,13 @@ def montar():
         x = por_prod.get("Aliança")
         if ali["vendas"] and (not x or not x["vendas"]):
             x = linha("Aliança")
-            x.update({"vendas": ali["vendas"], "faturamento": ali["valor"], "cadeiras": ali.get("cadeiras") or 0, "fonte": "clint"})
-            extra_ali = ali["valor"]
+            x.update({"vendas": ali["vendas"], "faturamento": 0.0, "cadeiras": ali.get("cadeiras") or 0, "fonte": "clint"})
+        # Aliança nunca mostra dinheiro no placar: só vendas, sessões e conversão
+        ali["valor"] = 0.0; ali["sem_valor"] = 0
+        for v_ in ali.get("vendedores") or []:
+            v_["valor"] = 0.0; v_["sem_valor"] = 0
         if por_prod.get("Aliança"):
+            por_prod["Aliança"]["faturamento"] = 0.0
             por_prod["Aliança"]["com_time"] = por_prod["Aliança"]["vendas"]  # Aliança só vende por sessão com o time
         for x in por_prod.values():
             if x["produto"] in ONLINE:
@@ -556,14 +561,30 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "plano":
         plano()
-    elif cmd == "montar":
+    elif cmd in ("montar", "rapido"):
         from pyok import garantir; garantir()
         chave = os.environ.get("PLACAR_CHAVE")
         if not chave:
             sys.exit("Falta PLACAR_CHAVE (login:senha).")
+        if cmd == "rapido":
+            # venda nova: Guru fresca + último retrato da Clint/Active (coleta/raw_cache.enc.json)
+            with open(os.path.join(AQUI, "raw_cache.enc.json")) as h:
+                cache = decifrar(json.load(h), chave)
+            os.makedirs(RAW, exist_ok=True)
+            for nome, conteudo in cache.items():
+                with open(os.path.join(RAW, nome), "w") as h:
+                    json.dump(conteudo, h, ensure_ascii=False)
         dados = montar()
         with open(os.path.join(RAIZ, "data.enc.json"), "w") as h:
             json.dump(cifrar(dados, chave), h)
+        if cmd == "montar":
+            cache = {}
+            for nome in sorted(os.listdir(RAW)):
+                if nome.endswith(".json") and nome != "guru.json":
+                    with open(os.path.join(RAW, nome)) as h:
+                        cache[nome] = json.load(h)
+            with open(os.path.join(AQUI, "raw_cache.enc.json"), "w") as h:
+                json.dump(cifrar(cache, chave), h)
         if "--mostrar" in sys.argv:
             print(json.dumps(dados, ensure_ascii=False, indent=1))
         print("ok", dados["atualizado"])

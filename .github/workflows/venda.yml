@@ -1,0 +1,44 @@
+name: Venda na hora
+
+# Disparado pelo Cloudflare (placar-guru) quando a Guru avisa de compra aprovada.
+# Atualiza só a parte da Guru (vendas, faturamento); Clint e Active vêm do último retrato cifrado.
+on:
+  repository_dispatch:
+    types: [venda-guru]
+  workflow_dispatch:
+
+# várias vendas juntas: roda uma por vez e descarta as que ficaram na fila (a última já pega todas)
+concurrency:
+  group: placar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Vendas da Guru
+        env:
+          GURU_TOKEN: ${{ secrets.GURU_TOKEN }}
+        run: python3 coleta/guru.py baixar
+      - name: Monta o placar
+        env:
+          PLACAR_CHAVE: ${{ secrets.PLACAR_CHAVE }}
+        run: python3 coleta/build.py rapido
+      - name: Publica
+        run: |
+          git config user.name "Placar AH"
+          git config user.email "placar@aheducacao.com.br"
+          git add data.enc.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Venda nova: atualiza placar"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
