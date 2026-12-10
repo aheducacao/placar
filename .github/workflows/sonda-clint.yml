@@ -3,10 +3,21 @@ on: workflow_dispatch
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Testa a API da Clint (só estrutura, sem dados)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Testa a API da Clint (só estrutura e porcentagens, sem dados)
         env:
           CLINT_TOKEN: ${{ secrets.CLINT_TOKEN }}
-        run: python3 coleta/clint.py sonda
+          PLACAR_CHAVE: ${{ secrets.PLACAR_CHAVE }}
+        run: |
+          python3 coleta/clint.py sonda
+          python3 coleta/clint.py compara
+      - name: Sonda da Guru (contagem por status dos pedidos dos últimos 7 dias)
+        env:
+          GURU_TOKEN: ${{ secrets.GURU_TOKEN }}
+        run: python3 coleta/guru.py pendentes-sonda

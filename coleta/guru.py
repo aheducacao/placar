@@ -122,7 +122,26 @@ def baixar(desde="2025-01-01"):
     print("guru ok", len(out), "transações desde", ini)
 
 
+def pendentes_sonda():
+    """Só contagem por status e nomes de campos de pagamento (o log do GitHub é público)."""
+    from zoneinfo import ZoneInfo
+    hoje = dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    st, ultimo, itens = todas({"ordered_at_ini": (hoje - dt.timedelta(days=7)).isoformat(), "ordered_at_end": hoje.isoformat()})
+    cont = {}
+    for t in itens:
+        cont[str(t.get("status"))] = cont.get(str(t.get("status")), 0) + 1
+    print("http", st, "| por status:", json.dumps(cont))
+    if itens:
+        print("campos de payment:", sorted((itens[0].get("payment") or {}).keys()))
+        print("campos de dates:", sorted((itens[0].get("dates") or {}).keys()))
+    for path in ["/trackings", "/trackings/dashboard", "/marketing/trackings", "/ads/costs"]:
+        st2, d2 = get(path, {"limit": 1})
+        print("endpoint", path, "http", st2, "| chaves:", list(d2.keys())[:12] if isinstance(d2, dict) else type(d2).__name__)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["pendentes-sonda"]:
+        pendentes_sonda(); sys.exit()
     if sys.argv[1:2] == ["sonda"]:
         from pyok import garantir; garantir()
         sonda()
