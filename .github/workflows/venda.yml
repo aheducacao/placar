@@ -6,6 +6,8 @@ on:
   repository_dispatch:
     types: [venda-guru]
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 10-23,0-2 * * *"   # a cada 30 min, das 7h às 23h de Brasília: leads e Aliança da Clint pela API
 
 # várias vendas juntas: roda uma por vez e descarta as que ficaram na fila (a última já pega todas)
 concurrency:
@@ -32,13 +34,14 @@ jobs:
       - name: Monta o placar
         env:
           PLACAR_CHAVE: ${{ secrets.PLACAR_CHAVE }}
+          CLINT_TOKEN: ${{ secrets.CLINT_TOKEN }}
         run: python3 coleta/build.py rapido
       - name: Publica
         run: |
           git config user.name "Placar AH"
           git config user.email "placar@aheducacao.com.br"
-          git add data.enc.json
+          git add data.enc.json coleta/clint_api.enc.json
           git diff --cached --quiet && exit 0
-          git commit -m "Venda nova: atualiza placar"
+          git commit -m "Atualiza placar (Guru e Clint pela API)"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1

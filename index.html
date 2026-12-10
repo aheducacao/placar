@@ -309,6 +309,15 @@
         </table></div>
       </section>
 
+      <section class="card v-vendas mesa" id="sec-mesa" hidden>
+        <div class="cab"><h2>Dinheiro na mesa</h2><span class="muted">pedidos dos últimos 7 dias que ainda não viraram venda</span></div>
+        <div class="mini">
+          <div class="dest"><span>Aguardando pagamento</span><b id="m-ab">—</b><small id="m-ab-n">Pix e boletos gerados</small></div>
+          <div><span>Expirados ou cancelados</span><b id="m-pe">—</b><small id="m-pe-n">dá pra recuperar</small></div>
+        </div>
+        <div class="tab"><table><thead><tr><th>Produto</th><th><span class="l">Aguardando</span><span class="c">Aguard.</span></th><th><span class="l">Expirados/cancelados</span><span class="c">Perdidos</span></th></tr></thead><tbody id="t-mesa"></tbody></table></div>
+      </section>
+
       <section class="card v-vendas">
         <h2 id="t-graf">Faturamento por dia</h2>
         <div class="grafico" id="grafico"></div>
@@ -606,6 +615,16 @@
         blocos.push(linha('cadeiras ' + prod, (x && x.cadeiras) || 0, alvo, (v) => int.format(Math.round(v)), false));
       });
       cm.replaceChildren(...blocos);
+    }
+    // dinheiro na mesa (sempre os últimos 7 dias, não depende do período escolhido)
+    const m = DADOS.mesa, sm = $('#sec-mesa');
+    sm.hidden = !m;
+    if (m) {
+      $('#m-ab').textContent = brl0.format(m.aberto_valor); $('#m-ab-n').textContent = int.format(m.aberto) + (m.aberto === 1 ? ' pedido · Pix e boletos gerados' : ' pedidos · Pix e boletos gerados');
+      $('#m-pe').textContent = brl0.format(m.perdido_valor); $('#m-pe-n').textContent = int.format(m.perdido) + (m.perdido === 1 ? ' pedido · dá pra recuperar' : ' pedidos · dá pra recuperar');
+      const c2 = (n, v) => el('td', 'n' + (n ? '' : ' zero'), n ? brl0.format(v) + ' · ' + n : '—');
+      $('#t-mesa').replaceChildren(...(m.produtos.length ? m.produtos.map((x) => { const tr = el('tr'); tr.append(el('td', '', x.produto), c2(x.aberto, x.aberto_valor), c2(x.perdido, x.perdido_valor)); return tr; })
+        : [(() => { const tr = el('tr'); const td = el('td', 'vazio', 'Nada parado agora.'); td.colSpan = 3; tr.append(td); return tr; })()]));
     }
     // campanha ativa (some sozinha depois do dia da recuperação)
     const c = DADOS.campanha, cc = $('#card-camp'), hoje = DADOS.periodos.hoje.ate;

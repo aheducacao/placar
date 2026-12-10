@@ -101,6 +101,13 @@ def baixar(destino=RAW):
         with open(os.path.join(destino, nome), "w") as h:
             json.dump(dados, h, ensure_ascii=False)
     print("clint ok", len(deals), "negócios,", len(gan), "ganhos da Aliança, desde", ini)
+    chave = os.environ.get("PLACAR_CHAVE")
+    if chave:  # cópia cifrada no repositório: a tarefa do Claude usa e não precisa mais dessas 3 consultas
+        from build import cifrar
+        pacote = {"gerado": dt.datetime.now(TZ).isoformat(timespec="minutes"),
+                  "arquivos": {"entradas.json": entradas, "clint_emails.json": emails, "ganhos_alianca.json": gan}}
+        with open(os.path.join(AQUI, "clint_api.enc.json"), "w") as h:
+            json.dump(cifrar(pacote, chave), h)
 
 
 def compara():

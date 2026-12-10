@@ -76,9 +76,11 @@ def plano():
     dd = [ini_ganhos, iv["hoje"][1]]
     qd = lambda body, nome: {"tool": "Clint execute_indicator_query", "args": {"query": {**body, "timezone": "America/Sao_Paulo"}},
                              "salvar": nome, "o_que": "payload.data"}
-    calls += [
+    api = clint_api_recente()
+    calls += [] if api else [
         qd({"measures": ["Deal.count"], "dimensions": ["Origin.name", "OriginGroup.name"],
-            "timeDimensions": [{"dimension": "Deal.createdAt", "granularity": "day", "dateRange": dd}], "limit": 3000}, "entradas.json"),
+            "timeDimensions": [{"dimension": "Deal.createdAt", "granularity": "day", "dateRange": dd}], "limit": 3000}, "entradas.json")]
+    calls += [
         qd({"measures": ["DealActivity.count"], "dimensions": ["DealActivity.userId", "DealActivity.activity_type_label"],
             "filters": [{"member": "DealActivity.userId", "operator": "equals", "values": ids}],
             "timeDimensions": [{"dimension": "DealActivity.completedAt", "granularity": "day", "dateRange": dd}], "limit": 2000}, "atividades.json"),
@@ -89,7 +91,7 @@ def plano():
             "filters": [{"member": "Origin.name", "operator": "contains", "values": ["lian"]}],
             "timeDimensions": [{"dimension": "DealActivity.completedAt", "granularity": "day", "dateRange": dd}], "limit": 1000}, "reunioes.json"),
     ]
-    calls += [
+    calls += [] if api else [
         {"tool": "Clint execute_indicator_query", "args": {"query": {"measures": ["TrackStatus.changeStatus"],
             "dimensions": ["TrackStatus.dealId", "Deal.value", "Origin.name", "Contact.email", "Contact.name", "User.name"],
             "filters": [{"member": "TrackStatus.category", "operator": "equals", "values": ["DEAL_UPDATE_STATUS"]},
@@ -98,10 +100,11 @@ def plano():
             "timeDimensions": [{"dimension": "TrackStatus.date", "granularity": "day", "dateRange": [ini_ganhos, iv["hoje"][1]]}],
             "limit": 500, "timezone": "America/Sao_Paulo"}}, "salvar": "ganhos_alianca.json", "o_que": "payload.data"},
     ]
-    calls += [
+    calls += [] if api else [
         {"tool": "Clint execute_indicator_query", "args": {"query": {"measures": ["Deal.count"], "dimensions": ["Contact.email", "Origin.name"],
             "timeDimensions": [{"dimension": "Deal.createdAt", "granularity": "day", "dateRange": [janela, iv["hoje"][1]]}],
-            "timezone": "America/Sao_Paulo", "limit": 3000}}, "salvar": "clint_emails.json", "o_que": "payload.data"},
+            "timezone": "America/Sao_Paulo", "limit": 3000}}, "salvar": "clint_emails.json", "o_que": "payload.data"}]
+    calls += [
         {"tool": "Clint execute_indicator_query", "args": {"query": {"measures": ["Chat.withReply", "Chat.windowExpiredUnreplied"],
             "dimensions": ["Chat.userId"], "filters": [{"member": "Chat.userId", "operator": "equals", "values": ids}],
             "timezone": "America/Sao_Paulo"}}, "salvar": "fila.json", "o_que": "payload.data"},
@@ -232,6 +235,7 @@ def quem(nome_ou_id):
 
 
 def montar():
+    usar_clint_api()
     iv = intervalos()
     agora = dt.datetime.now(TZ)
 
@@ -366,6 +370,19 @@ def montar():
             x = lk.setdefault((v["dia"], v["link"], v["canal"]), [0, 0.0]); x[0] += 1; x[1] += v["valor"]
     out["links"] = [{"d": k[0], "l": k[1], "o": k[2], "n": x[0], "v": round(x[1], 2)} for k, x in sorted(lk.items())]
     out["desde"] = min([k[0] for k in agg] or [iv["mes"][0]])
+    # dinheiro na mesa: pedidos dos últimos 7 dias ainda não pagos (Pix/boleto aguardando) e os que expiraram ou foram cancelados
+    mesa = ler("guru_mesa.json", None)
+    if mesa is not None:
+        ab = [m for m in mesa if m["status"] in ("waiting_payment", "billet_printed")]
+        pe = [m for m in mesa if m["status"] in ("expired", "canceled", "abandoned", "rejected")]
+        pp = {}
+        for m in ab + pe:
+            x = pp.setdefault(produto(m["produto"]), {"produto": produto(m["produto"]), "aberto": 0, "aberto_valor": 0.0, "perdido": 0, "perdido_valor": 0.0})
+            k = "aberto" if m in ab else "perdido"; x[k] += 1; x[k + "_valor"] += num(m["valor"])
+        out["mesa"] = {"aberto": len(ab), "aberto_valor": round(sum(num(m["valor"]) for m in ab), 2),
+                       "perdido": len(pe), "perdido_valor": round(sum(num(m["valor"]) for m in pe), 2),
+                       "produtos": sorted(({**x, "aberto_valor": round(x["aberto_valor"], 2), "perdido_valor": round(x["perdido_valor"], 2)} for x in pp.values()),
+                                          key=lambda x: -(x["aberto_valor"] + x["perdido_valor"]))}
     # meta da semana e campanha ativa: vêm de coleta/config.enc.json (editado pelo Claude quando o Cadu manda)
     cfg = config()
     out["metas"] = cfg.get("metas") or {}
@@ -563,6 +580,31 @@ def decifrar(env, chave):
     return json.loads(AESGCM(k).decrypt(b(env["iv"]), b(env["dados"]), None))
 
 
+def clint_api_recente(horas=3):
+    """Leads, ganhos da Aliança e e-mails da Clint que o GitHub baixa pela API (coleta/clint_api.enc.json)."""
+    f, chave = os.path.join(AQUI, "clint_api.enc.json"), os.environ.get("PLACAR_CHAVE")
+    if not (os.path.exists(f) and chave):
+        return None
+    try:
+        with open(f) as h:
+            pac = decifrar(json.load(h), chave)
+        if dt.datetime.now(TZ) - dt.datetime.fromisoformat(pac["gerado"]) > dt.timedelta(hours=horas):
+            return None
+        return pac["arquivos"]
+    except Exception:
+        return None
+
+
+def usar_clint_api():
+    arq = clint_api_recente(horas=4)
+    if arq:
+        os.makedirs(RAW, exist_ok=True)
+        for nome, dados in arq.items():
+            with open(os.path.join(RAW, nome), "w") as h:
+                json.dump(dados, h, ensure_ascii=False)
+    return bool(arq)
+
+
 def config():
     f, chave = os.path.join(AQUI, "config.enc.json"), os.environ.get("PLACAR_CHAVE")
     if not (os.path.exists(f) and chave):
@@ -602,6 +644,8 @@ if __name__ == "__main__":
             for nome, conteudo in cache.items():
                 with open(os.path.join(RAW, nome), "w") as h:
                     json.dump(conteudo, h, ensure_ascii=False)
+            if os.environ.get("CLINT_TOKEN"):
+                import clint; clint.baixar()
         dados = montar()
         with open(os.path.join(RAIZ, "data.enc.json"), "w") as h:
             json.dump(cifrar(dados, chave), h)
