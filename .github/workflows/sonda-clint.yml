@@ -1,0 +1,12 @@
+name: Sonda da Clint
+on: workflow_dispatch
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testa a API da Clint (só estrutura, sem dados)
+        env:
+          CLINT_TOKEN: ${{ secrets.CLINT_TOKEN }}
+        run: python3 coleta/clint.py sonda
