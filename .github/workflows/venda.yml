@@ -43,5 +43,6 @@ jobs:
           git add data.enc.json coleta/clint_api.enc.json
           git diff --cached --quiet && exit 0
           git commit -m "Atualiza placar (Guru e Clint pela API)"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          # outra atualização pode ter publicado antes: fica com os arquivos desta rodada, que são os mais novos
+          for i in 1 2 3; do (git pull --rebase -X theirs -q || git rebase --abort) && git push && exit 0; sleep 5; done
           exit 1
