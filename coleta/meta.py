@@ -27,7 +27,7 @@ def destino(campanha):
         return "Campanha Aniversário 16 anos"
     if "black friday" in n:
         return "Campanha Black Friday"
-    if n.startswith("impulso") or n.startswith("post do instagram"):
+    if "impulso" in n or "post do instagram" in n or "boost" in n:
         return "Impulsionamento (marca)"
     if "mkt e vd" in n:
         return "Imersão Marketing e Vendas"
