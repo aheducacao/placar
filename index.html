@@ -325,6 +325,8 @@
           <div><span>ROAS geral</span><b id="i-roas">—</b><small>faturamento ÷ gasto</small></div>
           <div><span>Custo por venda</span><b id="i-cpv">—</b><small>gasto ÷ vendas</small></div>
         </div>
+        <div class="tab"><table><thead><tr><th>Produto</th><th>Gasto</th><th><span class="l">Faturamento</span><span class="c">Fat.</span></th><th>ROAS</th></tr></thead><tbody id="t-invest"></tbody></table></div>
+        <p class="nota">Pelo nome da campanha no Gerenciador. Campanhas de oferta (Aniversário, Black Friday) vendem vários produtos, por isso aparecem separadas e sem ROAS; impulsionamento é marca.</p>
       </section>
 
       <section class="card v-vendas mesa" id="sec-mesa" hidden>
@@ -645,6 +647,18 @@
       $('#i-gasto').textContent = brl0.format(g);
       $('#i-roas').textContent = g ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(dd.faturamento / g) + 'x' : '—';
       $('#i-cpv').textContent = g && dd.vendas ? brl0.format(g / dd.vendas) : '—';
+      const GP = DADOS.gasto_prod || {}, porP = {};
+      Object.entries(GP).forEach(([k, o]) => { if (k >= a && k <= b) Object.entries(o).forEach(([p_, v]) => { porP[p_] = (porP[p_] || 0) + v; }); });
+      const x1 = (v) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v) + 'x';
+      const linhas = Object.entries(porP).filter(([, v]) => v >= 1).sort((p1, p2) => p2[1] - p1[1]).map(([nome, v]) => {
+        const pr = (dd.produtos || []).find((x) => x.produto === nome && x.fonte !== 'clint');
+        const tr = el('tr'); tr.append(el('td', '', nome), el('td', 'n', brl0.format(v)),
+          el('td', 'n' + (pr ? '' : ' zero'), pr ? brl0.format(pr.faturamento) : '—'),
+          el('td', 'n' + (pr ? '' : ' zero'), pr ? x1(pr.faturamento / v) : '—'));
+        return tr;
+      });
+      if (!linhas.length) { const tr = el('tr'); const td = el('td', 'vazio', 'Sem gasto no período.'); td.colSpan = 4; tr.append(td); linhas.push(tr); }
+      $('#t-invest').replaceChildren(...linhas);
       if (CMP) { const [ca, cb] = faixaComp(a, b), go = soma(ca, cb); $('#i-gasto-d').textContent = go ? 'antes ' + brl0.format(go) : ''; }
       else $('#i-gasto-d').textContent = '';
     }

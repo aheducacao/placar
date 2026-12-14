@@ -375,8 +375,9 @@ def montar():
     if gasto is None and os.path.exists(os.path.join(AQUI, "meta_gasto.enc.json")) and os.environ.get("PLACAR_CHAVE"):
         with open(os.path.join(AQUI, "meta_gasto.enc.json")) as h:
             gasto = decifrar(json.load(h), os.environ["PLACAR_CHAVE"])
-    if gasto:
-        out["gasto"] = gasto
+    if gasto:   # {dia: {produto ou campanha: gasto}}; o formato antigo era {dia: total}
+        out["gasto_prod"] = {d: (v if isinstance(v, dict) else {"Meta": v}) for d, v in gasto.items()}
+        out["gasto"] = {d: round(sum(v.values()), 2) for d, v in out["gasto_prod"].items()}
     # dinheiro na mesa: pedidos dos últimos 7 dias ainda não pagos (Pix/boleto aguardando) e os que expiraram ou foram cancelados
     mesa = ler("guru_mesa.json", None)
     if mesa is not None:

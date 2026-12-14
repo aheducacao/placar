@@ -19,6 +19,23 @@ def get(url):
         return e.code, {"erro": e.read().decode()[:300]}
 
 
+def destino(campanha):
+    """Para onde vai o gasto de cada campanha (pelo nome que o time usa no Gerenciador)."""
+    import unicodedata
+    n = unicodedata.normalize("NFKD", campanha or "").encode("ascii", "ignore").decode().lower()
+    if "aniversario" in n:
+        return "Campanha Aniversário 16 anos"
+    if "black friday" in n:
+        return "Campanha Black Friday"
+    if n.startswith("impulso") or n.startswith("post do instagram"):
+        return "Impulsionamento (marca)"
+    if "mkt e vd" in n:
+        return "Imersão Marketing e Vendas"
+    sys.path.insert(0, AQUI)
+    from build import produto
+    return produto(campanha)
+
+
 def baixar():
     tok = os.environ.get("META_TOKEN")
     if not tok:
@@ -28,7 +45,7 @@ def baixar():
     ini = dt.date(2025, 1, 1)
     while ini <= hoje:   # a Meta devolve no máximo ~3 anos; pedimos de 6 em 6 meses
         fim = min(hoje, ini + dt.timedelta(days=180))
-        q = {"fields": "spend", "time_increment": 1, "level": "account", "limit": 500,
+        q = {"fields": "campaign_name,spend", "time_increment": 1, "level": "campaign", "limit": 500,
              "time_range": json.dumps({"since": ini.isoformat(), "until": fim.isoformat()}), "access_token": tok}
         url = f"https://graph.facebook.com/v27.0/{CONTA}/insights?" + urllib.parse.urlencode(q)
         while url:
@@ -36,7 +53,11 @@ def baixar():
             if st != 200:
                 print(f"Meta respondeu {st}: {json.dumps(d)[:200]}"); return  # sem gasto, o placar segue sem a faixa
             for r in d.get("data", []):
-                gasto[r["date_start"]] = round(float(r.get("spend") or 0), 2)
+                v = float(r.get("spend") or 0)
+                if v:
+                    dia = gasto.setdefault(r["date_start"], {})
+                    k = destino(r.get("campaign_name"))
+                    dia[k] = round(dia.get(k, 0) + v, 2)
             url = (d.get("paging") or {}).get("next")
         ini = fim + dt.timedelta(days=1)
     os.makedirs(os.path.join(AQUI, "raw"), exist_ok=True)
