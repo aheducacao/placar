@@ -48,7 +48,7 @@ def baixar():
         from build import cifrar
         with open(os.path.join(AQUI, "meta_gasto.enc.json"), "w") as h:
             json.dump(cifrar(gasto, chave), h)
-    print("meta ok", len(gasto), "dias, R$", round(sum(v for k, v in gasto.items() if k >= hoje.replace(day=1).isoformat()), 2), "no mês")
+    print("meta ok", len(gasto), "dias")  # o log do GitHub é público: sem valores
 
 
 if __name__ == "__main__":
