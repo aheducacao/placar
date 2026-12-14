@@ -141,6 +141,22 @@ def produto(nome, clint=False):
     return "Outros"
 
 
+def destino(campanha):
+    """Grupo de uma campanha de anúncio, pelo nome (no Gerenciador da Meta e na UTM da venda na Guru,
+    que às vezes chega com acentos quebrados: "ANIVERS-RIO", "ALIAN-A")."""
+    import unicodedata
+    n = unicodedata.normalize("NFKD", campanha or "").encode("ascii", "ignore").decode().lower()
+    if "anivers" in n:
+        return "Campanha Aniversário 16 anos"
+    if "black friday" in n:
+        return "Campanha Black Friday"
+    if "impulso" in n or "post do instagram" in n or "boost" in n:
+        return "Impulsionamento (marca)"
+    if "mkt e vd" in n:
+        return "Imersão Marketing e Vendas"
+    return produto(campanha)
+
+
 ONLINE = {"AH Club", "AH Summit Palestras"}  # produtos online não têm cadeira
 FOCO = ["Planejamento Estratégico 2027", "AH Gestão", "Formação de Vendedor", "AH Club", "AH Summit Palestras"]
 CHECKOUT = ("abandono", "compras em aberto", "cartão recusado", "cartao recusado", "compras expiradas")
@@ -363,7 +379,7 @@ def montar():
     for v in vendas:
         if v["canal"] == "Anúncios" and v["campanha"]:
             x = camp.setdefault((v["dia"], v["campanha"], v["produto"]), [0, 0.0]); x[0] += 1; x[1] += v["valor"]
-    out["campanhas"] = [{"d": k[0], "c": k[1], "p": k[2], "n": x[0], "v": round(x[1], 2)} for k, x in sorted(camp.items())]
+    out["campanhas"] = [{"d": k[0], "c": k[1], "p": k[2], "b": destino(k[1]), "n": x[0], "v": round(x[1], 2)} for k, x in sorted(camp.items())]
     lk = {}
     for v in vendas:
         if v["canal"] not in ("Anúncios", "Sem rastreio") and v["link"]:

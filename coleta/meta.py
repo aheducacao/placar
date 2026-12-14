@@ -19,24 +19,9 @@ def get(url):
         return e.code, {"erro": e.read().decode()[:300]}
 
 
-def destino(campanha):
-    """Para onde vai o gasto de cada campanha (pelo nome que o time usa no Gerenciador)."""
-    import unicodedata
-    n = unicodedata.normalize("NFKD", campanha or "").encode("ascii", "ignore").decode().lower()
-    if "aniversario" in n:
-        return "Campanha Aniversário 16 anos"
-    if "black friday" in n:
-        return "Campanha Black Friday"
-    if "impulso" in n or "post do instagram" in n or "boost" in n:
-        return "Impulsionamento (marca)"
-    if "mkt e vd" in n:
-        return "Imersão Marketing e Vendas"
-    sys.path.insert(0, AQUI)
-    from build import produto
-    return produto(campanha)
-
-
 def baixar():
+    sys.path.insert(0, AQUI)
+    from build import destino
     tok = os.environ.get("META_TOKEN")
     if not tok:
         print("meta: sem META_TOKEN, pulando"); return
@@ -56,7 +41,7 @@ def baixar():
                 v = float(r.get("spend") or 0)
                 if v:
                     dia = gasto.setdefault(r["date_start"], {})
-                    k = destino(r.get("campaign_name"))
+                    k = destino(r.get("campaign_name"))  # mesma regra das vendas da Guru (build.destino)
                     dia[k] = round(dia.get(k, 0) + v, 2)
             url = (d.get("paging") or {}).get("next")
         ini = fim + dt.timedelta(days=1)

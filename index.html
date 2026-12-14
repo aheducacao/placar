@@ -326,8 +326,8 @@
           <div><span>ROAS geral</span><b id="i-roas">—</b><small>faturamento ÷ gasto</small></div>
           <div><span>Custo por venda</span><b id="i-cpv">—</b><small>gasto ÷ vendas</small></div>
         </div>
-        <div class="tab"><table><thead><tr><th>Produto</th><th>Gasto</th><th><span class="l">Faturamento</span><span class="c">Fat.</span></th><th>ROAS</th></tr></thead><tbody id="t-invest"></tbody></table></div>
-        <p class="nota">Pelo nome da campanha no Gerenciador. Campanhas de oferta (Aniversário, Black Friday) vendem vários produtos, por isso aparecem separadas e sem ROAS; impulsionamento é marca.</p>
+        <div class="tab"><table><thead><tr><th><span class="l">Campanhas de</span><span class="c">Grupo</span></th><th>Gasto</th><th><span class="l">Vendas pelos anúncios</span><span class="c">Vendas</span></th><th><span class="l">Faturamento pelos anúncios</span><span class="c">Fat.</span></th><th>ROAS</th><th><span class="l">Custo por venda</span><span class="c">CPV</span></th></tr></thead><tbody id="t-invest"></tbody></table></div>
+        <p class="nota">Gasto: Meta, pelo nome da campanha no Gerenciador. Vendas: Guru, pela campanha do anúncio que trouxe o comprador (UTM), contando tudo o que ele comprou. Venda sem UTM (quem viu o anúncio e voltou depois por outro caminho) entra no ROAS geral, não aqui.</p>
       </section>
 
       <section class="card v-vendas mesa" id="sec-mesa" hidden>
@@ -651,14 +651,21 @@
       const GP = DADOS.gasto_prod || {}, porP = {};
       Object.entries(GP).forEach(([k, o]) => { if (k >= a && k <= b) Object.entries(o).forEach(([p_, v]) => { porP[p_] = (porP[p_] || 0) + v; }); });
       const x1 = (v) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v) + 'x';
-      const linhas = Object.entries(porP).filter(([, v]) => v >= 1).sort((p1, p2) => p2[1] - p1[1]).map(([nome, v]) => {
-        const pr = (dd.produtos || []).find((x) => x.produto === nome && x.fonte !== 'clint');
-        const tr = el('tr'); tr.append(el('td', '', nome), el('td', 'n', brl0.format(v)),
-          el('td', 'n' + (pr ? '' : ' zero'), pr ? brl0.format(pr.faturamento) : '—'),
-          el('td', 'n' + (pr ? '' : ' zero'), pr ? x1(pr.faturamento / v) : '—'));
+      const vend = {};   // vendas da Guru que vieram de anúncio, pelo grupo da campanha (UTM)
+      (DADOS.campanhas || []).forEach((x) => { if (x.d >= a && x.d <= b && x.b) { const o = vend[x.b] || (vend[x.b] = { n: 0, v: 0 }); o.n += x.n; o.v += x.v; } });
+      const grupos = new Set([...Object.keys(porP).filter((k) => porP[k] >= 1), ...Object.keys(vend)]);
+      const tot = { g: 0, n: 0, v: 0 };
+      const linha = (nome, g, n, v, cls) => {
+        const tr = el('tr', cls || ''), z = (ok, txt) => el('td', 'n' + (ok ? '' : ' zero'), ok ? txt : '—');
+        tr.append(el('td', '', nome), z(g, brl0.format(g)), z(n, int.format(n)), z(v && nome !== 'Aliança', brl0.format(v)),
+          z(g && v && nome !== 'Aliança', x1(v / g)), z(g && n, brl0.format(g / n)));
         return tr;
-      });
-      if (!linhas.length) { const tr = el('tr'); const td = el('td', 'vazio', 'Sem gasto no período.'); td.colSpan = 4; tr.append(td); linhas.push(tr); }
+      };
+      const linhas = [...grupos].map((k) => [k, porP[k] || 0, (vend[k] || {}).n || 0, (vend[k] || {}).v || 0])
+        .sort((p1, p2) => p2[1] - p1[1] || p2[3] - p1[3])
+        .map(([k, g, n, v]) => { tot.g += g; tot.n += n; tot.v += v; return linha(k, g, n, v); });
+      if (!linhas.length) { const tr = el('tr'); const td = el('td', 'vazio', 'Sem gasto no período.'); td.colSpan = 6; tr.append(td); linhas.push(tr); }
+      else linhas.push(linha('Total dos anúncios', tot.g, tot.n, tot.v, 'total'));
       $('#t-invest').replaceChildren(...linhas);
       if (CMP) { const [ca, cb] = faixaComp(a, b), go = soma(ca, cb); $('#i-gasto-d').textContent = go ? 'antes ' + brl0.format(go) : ''; }
       else $('#i-gasto-d').textContent = '';
