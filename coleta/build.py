@@ -370,6 +370,13 @@ def montar():
             x = lk.setdefault((v["dia"], v["link"], v["canal"]), [0, 0.0]); x[0] += 1; x[1] += v["valor"]
     out["links"] = [{"d": k[0], "l": k[1], "o": k[2], "n": x[0], "v": round(x[1], 2)} for k, x in sorted(lk.items())]
     out["desde"] = min([k[0] for k in agg] or [iv["mes"][0]])
+    # gasto da Meta por dia (coleta/meta.py no GitHub); o Claude usa a cópia cifrada
+    gasto = ler("meta_gasto.json", None)
+    if gasto is None and os.path.exists(os.path.join(AQUI, "meta_gasto.enc.json")) and os.environ.get("PLACAR_CHAVE"):
+        with open(os.path.join(AQUI, "meta_gasto.enc.json")) as h:
+            gasto = decifrar(json.load(h), os.environ["PLACAR_CHAVE"])
+    if gasto:
+        out["gasto"] = gasto
     # dinheiro na mesa: pedidos dos últimos 7 dias ainda não pagos (Pix/boleto aguardando) e os que expiraram ou foram cancelados
     mesa = ler("guru_mesa.json", None)
     if mesa is not None:

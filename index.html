@@ -191,6 +191,8 @@
   .mini .dest b { color: var(--laranja); }
   @media (max-width: 700px) { .mini { grid-template-columns: repeat(2, 1fr); } }
   .mesa .mini { grid-template-columns: repeat(2, 1fr); }
+  .mesa .mini.inv { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 700px) { .mesa .mini.inv { grid-template-columns: 1fr 1fr; } .mesa .mini.inv > :first-child { grid-column: 1 / -1; } }
   td.tag { font-size: 13px; word-break: break-word; }
   .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
   .cab .muted { font-size: 12px; }
@@ -314,6 +316,15 @@
           <thead><tr><th>Produto</th><th>Leads</th><th><span class="l">Atendidos</span><span class="c">Atend.</span></th><th>Vendas</th><th><span class="l">Conversão</span><span class="c">Conv.</span></th><th><span class="l">Faturamento</span><span class="c">Fat.</span></th></tr></thead>
           <tbody id="t-prod"></tbody>
         </table></div>
+      </section>
+
+      <section class="card v-vendas mesa" id="sec-invest" hidden>
+        <div class="cab"><h2>Investimento em anúncios</h2><span class="muted" id="inv-sub">Meta Ads · no período escolhido</span></div>
+        <div class="mini inv">
+          <div class="dest"><span>Gasto na Meta</span><b id="i-gasto">—</b><small id="i-gasto-d"></small></div>
+          <div><span>ROAS geral</span><b id="i-roas">—</b><small>faturamento ÷ gasto</small></div>
+          <div><span>Custo por venda</span><b id="i-cpv">—</b><small>gasto ÷ vendas</small></div>
+        </div>
       </section>
 
       <section class="card v-vendas mesa" id="sec-mesa" hidden>
@@ -622,6 +633,19 @@
         blocos.push(linha('cadeiras ' + prod, (x && x.cadeiras) || 0, alvo, (v) => int.format(Math.round(v)), false));
       });
       cm.replaceChildren(...blocos);
+    }
+    // investimento: soma o gasto diário da Meta no período escolhido
+    const G = DADOS.gasto, si = $('#sec-invest');
+    si.hidden = !G;
+    if (G) {
+      const [a, b] = faixaDe(PK);
+      const soma = (x, y) => Object.entries(G).reduce((t, [k, v]) => t + (k >= x && k <= y ? v : 0), 0);
+      const g = soma(a, b), dd = P === 'livre' ? livre() : DADOS.periodos[P];
+      $('#i-gasto').textContent = brl0.format(g);
+      $('#i-roas').textContent = g ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(dd.faturamento / g) + 'x' : '—';
+      $('#i-cpv').textContent = g && dd.vendas ? brl0.format(g / dd.vendas) : '—';
+      if (CMP) { const [ca, cb] = faixaComp(a, b), go = soma(ca, cb); $('#i-gasto-d').textContent = go ? 'antes ' + brl0.format(go) : ''; }
+      else $('#i-gasto-d').textContent = '';
     }
     // dinheiro na mesa (sempre os últimos 7 dias, não depende do período escolhido)
     const m = DADOS.mesa, sm = $('#sec-mesa');
