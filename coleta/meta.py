@@ -30,11 +30,11 @@ def baixar():
         fim = min(hoje, ini + dt.timedelta(days=180))
         q = {"fields": "spend", "time_increment": 1, "level": "account", "limit": 500,
              "time_range": json.dumps({"since": ini.isoformat(), "until": fim.isoformat()}), "access_token": tok}
-        url = f"https://graph.facebook.com/{CONTA}/insights?" + urllib.parse.urlencode(q)
+        url = f"https://graph.facebook.com/v27.0/{CONTA}/insights?" + urllib.parse.urlencode(q)
         while url:
             st, d = get(url)
             if st != 200:
-                sys.exit(f"Meta respondeu {st}: {json.dumps(d)[:200]}")
+                print(f"Meta respondeu {st}: {json.dumps(d)[:200]}"); return  # sem gasto, o placar segue sem a faixa
             for r in d.get("data", []):
                 gasto[r["date_start"]] = round(float(r.get("spend") or 0), 2)
             url = (d.get("paging") or {}).get("next")
