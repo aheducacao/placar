@@ -575,7 +575,8 @@
     CMP = $('#cmp').checked ? $('#cmp-tipo').value : null;
     fecharPop(); desenhar();
   });
-  document.addEventListener('click', (ev) => { if (!$('#pop').hidden && !ev.target.closest('.filtro')) fecharPop(); });
+  // o calendário se redesenha a cada clique: um botão que já saiu da tela não conta como "clicou fora"
+  document.addEventListener('click', (ev) => { if (!$('#pop').hidden && ev.target.isConnected && !ev.target.closest('.filtro')) fecharPop(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharPop(); });
   document.querySelectorAll('.visoes button').forEach((b) => b.addEventListener('click', () => {
     $('#painel').dataset.vis = b.dataset.v;
